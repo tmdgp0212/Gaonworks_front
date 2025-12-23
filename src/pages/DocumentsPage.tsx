@@ -1,24 +1,32 @@
 import React, { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
 import { DocumentList } from "../components/DocumentList";
-import { DocumentListItem, ApprovalListType } from "../types";
+import { DocumentListType } from "../types";
 import useGetApprovalDocumentsQuery from "../api/useGetApprovalDocumentsQuery";
 
 export const DocumentsPage: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialType = searchParams.get("type") as ApprovalListType | null;
-  const [docType, setDocType] = useState<ApprovalListType>(
+  const initialType = searchParams.get("type") as DocumentListType | null;
+
+  const [docType, setDocType] = useState<DocumentListType>(
     initialType || "TODO"
   );
+  const [page, setPage] = useState(0);
 
-  const { data: documents } = useGetApprovalDocumentsQuery(docType);
+  const { data } = useGetApprovalDocumentsQuery(docType, page);
 
-  const handleDocumentSelect = (doc: DocumentListItem) => {
-    navigate(`/documents/${doc.docId}`);
+  const setCurrentPage = (page: number) => {
+    setPage(page - 1);
   };
-
   return (
     <div>
       <div className="mb-8">
@@ -44,10 +52,34 @@ export const DocumentsPage: React.FC = () => {
           </TabsTrigger>
         </TabsList>
 
-        <DocumentList
-          documents={documents || []}
-          onSelectDocument={handleDocumentSelect}
-        />
+        {data ? (
+          <DocumentList
+            data={data}
+            currentPage={page + 1}
+            setCurrentPage={setCurrentPage}
+          />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>결재 상태</TableHead>
+                <TableHead>문서 제목</TableHead>
+                <TableHead>기안자</TableHead>
+                <TableHead>기안 부서</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="text-center py-8 text-muted-foreground"
+                >
+                  문서가 없습니다.
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        )}
       </Tabs>
     </div>
   );

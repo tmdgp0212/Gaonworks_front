@@ -16,32 +16,33 @@ export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: myProgressDocuments = [] } = useGetMyDocumentsQuery("ONGOING");
-  const { data: myDoneDocuments = [] } = useGetMyDocumentsQuery("COMPLETED");
-  const { data: toApprove = [] } = useGetApprovalDocumentsQuery("TODO");
-  const { data: pendingDocuments = [] } =
-    useGetApprovalDocumentsQuery("ONGOING");
-  const { data: approvedDocuments = [] } =
-    useGetApprovalDocumentsQuery("COMPLETED");
+  const { data: myProgressDocuments } = useGetMyDocumentsQuery("ONGOING", 0);
+  const { data: myDoneDocuments } = useGetMyDocumentsQuery("COMPLETED", 0);
+  const { data: toApprove } = useGetApprovalDocumentsQuery("TODO", 0);
+  const { data: pendingDocuments } = useGetApprovalDocumentsQuery("ONGOING", 0);
+  const { data: approvedDocuments } = useGetApprovalDocumentsQuery(
+    "COMPLETED",
+    0
+  );
 
   const stats = [
     {
       title: "결재 대기중",
-      value: toApprove.length,
+      value: toApprove?.totalElements,
       icon: Clock,
       color: "bg-orange-100 text-orange-600",
       path: "/documents/approval?type=TODO",
     },
     {
       title: "진행중인 문서",
-      value: pendingDocuments.length,
+      value: pendingDocuments?.totalElements,
       icon: AlertCircle,
       color: "bg-blue-100 text-blue-600",
       path: "/documents/approval?type=PROCESS",
     },
     {
       title: "결재 완료",
-      value: approvedDocuments.length,
+      value: approvedDocuments?.totalElements,
       icon: CheckCircle,
       color: "bg-green-100 text-green-600",
       path: "/documents/approval?type=COMPLETE",
@@ -83,7 +84,7 @@ export const DashboardPage: React.FC = () => {
             <CardTitle>최근 기안 문서</CardTitle>
           </CardHeader>
           <CardContent>
-            {myProgressDocuments.length === 0 ? (
+            {myProgressDocuments && myProgressDocuments?.totalElements === 0 ? (
               <p className="text-muted-foreground text-center py-8">
                 기안한 문서가 없습니다.
               </p>
@@ -91,20 +92,26 @@ export const DashboardPage: React.FC = () => {
               <div
                 className="space-y-3"
                 onClick={() =>
-                  navigate(`/documents/${myProgressDocuments[0].docId}`)
+                  navigate(
+                    `/documents/${myProgressDocuments?.content[0].docId}`
+                  )
                 }
               >
                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                   <div className="flex-1 min-w-0">
-                    <p className="truncate">{myProgressDocuments[0].title}</p>
+                    <p className="truncate">
+                      {myProgressDocuments?.content[0].title}
+                    </p>
                     <p className="text-sm text-muted-foreground">
                       {new Date(
-                        myProgressDocuments[0].created_at
+                        myProgressDocuments?.content[0].created_at!
                       ).toLocaleString("ko-KR")}
                     </p>
                   </div>
                   <div>
-                    {getDocumentStateBadge(myProgressDocuments[0].docState)}
+                    {getDocumentStateBadge(
+                      myProgressDocuments?.content[0].docState!
+                    )}
                   </div>
                 </div>
               </div>
@@ -122,7 +129,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl">{myProgressDocuments.length}</div>
+            <div className="text-3xl">{myProgressDocuments?.totalElements}</div>
           </CardContent>
         </Card>
         <Card onClick={() => navigate("/documents/my?type=DONE")}>
@@ -135,7 +142,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl">{myDoneDocuments.length}</div>
+            <div className="text-3xl">{myDoneDocuments?.totalElements}</div>
           </CardContent>
         </Card>
       </div>

@@ -1,7 +1,27 @@
-export type MyDocumentListType = "ONGOING" | "COMPLETED";
-export type ApprovalListType = "TODO" | "ONGOING" | "COMPLETED";
+export type DocumentListType = "TODO" | "ONGOING" | "COMPLETED";
 export type DocumentStateType = "DRAFT" | "PROCESS" | "REJECT" | "DONE";
 export type ApprovalStateType = "WAIT" | "CONFIRM" | "REJECT";
+
+export interface PageableResponse<T> {
+  content: T[];
+  empty: boolean;
+  first: boolean;
+  last: boolean;
+  number: number;
+  numberOfElements: number;
+  pageable: {
+    offset: number;
+    pageNumber: number;
+    pageSize: number;
+    paged: boolean;
+    sort: { empty: boolean; sorted: boolean; unsorted: boolean };
+    unpaged: boolean;
+  };
+  size: number;
+  sort: { empty: boolean; sorted: boolean; unsorted: boolean };
+  totalElements: number;
+  totalPages: number;
+}
 
 export interface Login {
   userId: string;
